@@ -3,13 +3,14 @@ import { persist } from 'zustand/middleware';
 import { nanoid } from 'nanoid';
 
 export type WidgetType = 'table' | 'card' | 'chart' | 'watchlist';
+export type DataSource = 'mock' | 'alphavantage';
 
 export interface WidgetConfig {
   symbol?: string;
   interval?: '1D' | '1W' | '1M' | '1Y';
   chartType?: 'line' | 'area' | 'candle';
   title?: string;
-  fields?: string[]; // For table customization
+  fields?: string[];
 }
 
 export interface WidgetItem {
@@ -22,6 +23,8 @@ interface DashboardState {
   widgets: WidgetItem[];
   isEditMode: boolean;
   theme: 'light' | 'dark';
+  dataSource: DataSource;
+  apiKey: string;
   
   setEditMode: (isEdit: boolean) => void;
   toggleTheme: () => void;
@@ -30,13 +33,14 @@ interface DashboardState {
   updateWidget: (id: string, config: Partial<WidgetConfig>) => void;
   reorderWidgets: (newWidgets: WidgetItem[]) => void;
   resetDashboard: () => void;
+  setDataSource: (source: DataSource) => void;
+  setApiKey: (key: string) => void;
 }
 
 const DEFAULT_WIDGETS: WidgetItem[] = [
-  { id: 'w1', type: 'card', config: { symbol: 'AAPL', title: 'Apple Inc.' } },
-  { id: 'w2', type: 'card', config: { symbol: 'MSFT', title: 'Microsoft' } },
-  { id: 'w3', type: 'card', config: { symbol: 'GOOGL', title: 'Alphabet' } },
-  { id: 'w4', type: 'chart', config: { symbol: 'SPY', interval: '1M', chartType: 'area', title: 'S&P 500' } },
+  { id: 'w1', type: 'card', config: { symbol: 'IBM', title: 'IBM' } }, // Changed to IBM as it's the standard AV demo
+  { id: 'w2', type: 'card', config: { symbol: 'TSCO.LON', title: 'Tesco' } },
+  { id: 'w3', type: 'chart', config: { symbol: 'IBM', interval: '1M', chartType: 'area', title: 'IBM History' } },
   { id: 'w5', type: 'table', config: { title: 'Market Movers' } },
 ];
 
@@ -45,7 +49,9 @@ export const useStore = create<DashboardState>()(
     (set) => ({
       widgets: DEFAULT_WIDGETS,
       isEditMode: false,
-      theme: 'dark', // Default to dark for "pro" feel
+      theme: 'dark',
+      dataSource: 'mock',
+      apiKey: '',
 
       setEditMode: (isEdit) => set({ isEditMode: isEdit }),
       
@@ -63,7 +69,7 @@ export const useStore = create<DashboardState>()(
           type, 
           config: { 
             title: type === 'card' ? 'New Stock' : type === 'chart' ? 'New Chart' : 'Data Table',
-            symbol: 'AAPL',
+            symbol: 'IBM',
             ...config 
           } 
         }]
@@ -81,7 +87,10 @@ export const useStore = create<DashboardState>()(
 
       reorderWidgets: (newWidgets) => set({ widgets: newWidgets }),
       
-      resetDashboard: () => set({ widgets: DEFAULT_WIDGETS })
+      resetDashboard: () => set({ widgets: DEFAULT_WIDGETS }),
+      
+      setDataSource: (source) => set({ dataSource: source }),
+      setApiKey: (key) => set({ apiKey: key }),
     }),
     {
       name: 'finboard-storage',

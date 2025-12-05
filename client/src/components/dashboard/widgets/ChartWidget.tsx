@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { WidgetConfig } from '@/store/useStore';
-import { getChartData, ChartPoint } from '@/lib/mockApi';
+import { getChartData, ChartPoint } from '@/lib/api';
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis, CartesianGrid } from 'recharts';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";

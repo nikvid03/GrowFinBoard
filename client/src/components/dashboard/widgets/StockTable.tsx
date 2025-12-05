@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { getMarketMovers, StockQuote } from '@/lib/mockApi';
+import { getMarketMovers, StockQuote } from '@/lib/api';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
 import { Search, ArrowUpRight, ArrowDownRight } from 'lucide-react';

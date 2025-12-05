@@ -79,10 +79,13 @@ export const getChartData = async (symbol: string, interval: string): Promise<Ch
   return points;
 };
 
-export const searchStocks = async (query: string) => {
+export const searchStocks = async (query: string): Promise<StockQuote[]> => {
   await new Promise(resolve => setTimeout(resolve, 200));
-  return STOCKS.filter(s => 
+  const matches = STOCKS.filter(s => 
     s.symbol.toLowerCase().includes(query.toLowerCase()) || 
     s.name.toLowerCase().includes(query.toLowerCase())
   );
+  
+  // Convert to full StockQuote objects
+  return Promise.all(matches.map(s => getQuote(s.symbol)));
 };

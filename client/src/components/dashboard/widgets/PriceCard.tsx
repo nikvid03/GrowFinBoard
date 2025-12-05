@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { WidgetConfig } from '@/store/useStore';
-import { getQuote, StockQuote } from '@/lib/mockApi';
+import { getQuote, StockQuote } from '@/lib/api';
 import { ArrowUpRight, ArrowDownRight, Activity, TrendingUp } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Skeleton } from '@/components/ui/skeleton';
