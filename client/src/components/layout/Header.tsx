@@ -10,7 +10,7 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { SettingsDialog } from '@/components/dashboard/SettingsDialog';
 import { useState } from 'react';
-import { saveAs } from 'file-saver';
+import saveAs from 'file-saver';
 import { useToast } from '@/hooks/use-toast';
 
 export function Header() {
