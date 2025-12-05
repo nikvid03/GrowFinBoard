@@ -50,8 +50,8 @@ export const useStore = create<DashboardState>()(
       widgets: DEFAULT_WIDGETS,
       isEditMode: false,
       theme: 'dark',
-      dataSource: 'mock',
-      apiKey: '',
+      dataSource: 'alphavantage',
+      apiKey: 'AFH34K3WY68Y9SI8',
 
       setEditMode: (isEdit) => set({ isEditMode: isEdit }),
       
@@ -93,7 +93,7 @@ export const useStore = create<DashboardState>()(
       setApiKey: (key) => set({ apiKey: key }),
     }),
     {
-      name: 'finboard-storage',
+      name: 'finboard-storage-v2',
     }
   )
 );
