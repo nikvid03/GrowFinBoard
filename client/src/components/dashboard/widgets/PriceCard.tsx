@@ -4,31 +4,17 @@ import { getQuote, StockQuote } from '@/lib/api';
 import { ArrowUpRight, ArrowDownRight, Activity, TrendingUp } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useQuery } from '@tanstack/react-query';
 
 export function PriceCard({ config }: { config: WidgetConfig }) {
-  const [quote, setQuote] = useState<StockQuote | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { data: quote, isLoading } = useQuery({
+    queryKey: ['quote', config.symbol],
+    queryFn: () => getQuote(config.symbol || 'IBM'),
+    enabled: !!config.symbol,
+    refetchInterval: 30000, // Refresh every 30s
+  });
 
-  const fetchData = async () => {
-    if (!config.symbol) return;
-    setLoading(true);
-    try {
-      const data = await getQuote(config.symbol);
-      setQuote(data);
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchData();
-    const interval = setInterval(fetchData, 30000); // 30s refresh
-    return () => clearInterval(interval);
-  }, [config.symbol]);
-
-  if (loading || !quote) {
+  if (isLoading || !quote) {
     return (
       <div className="p-6 space-y-4">
         <Skeleton className="h-4 w-20" />

@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { useStore } from '@/store/useStore';
-import { LayoutGrid, Plus, Moon, Sun, RotateCcw, Edit3, Check, Settings2, Activity } from 'lucide-react';
+import { LayoutGrid, Plus, Moon, Sun, RotateCcw, Edit3, Check, Settings2, Activity, Download, Upload } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -10,10 +10,51 @@ import {
 import { Badge } from '@/components/ui/badge';
 import { SettingsDialog } from '@/components/dashboard/SettingsDialog';
 import { useState } from 'react';
+import { saveAs } from 'file-saver';
+import { useToast } from '@/hooks/use-toast';
 
 export function Header() {
-  const { isEditMode, setEditMode, theme, toggleTheme, addWidget, resetDashboard, dataSource } = useStore();
+  const { isEditMode, setEditMode, theme, toggleTheme, addWidget, resetDashboard, dataSource, widgets } = useStore();
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const { toast } = useToast();
+
+  const handleExport = () => {
+    const config = {
+      version: '1.0.0',
+      timestamp: new Date().toISOString(),
+      widgets,
+      theme,
+      dataSource
+    };
+    const blob = new Blob([JSON.stringify(config, null, 2)], { type: 'application/json' });
+    saveAs(blob, `finboard-config-${new Date().toISOString().split('T')[0]}.json`);
+    toast({ title: "Export Successful", description: "Dashboard configuration downloaded." });
+  };
+
+  const handleImport = () => {
+    const input = document.createElement('input');
+    input.type = 'file';
+    input.accept = '.json';
+    input.onchange = (e) => {
+      const file = (e.target as HTMLInputElement).files?.[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          try {
+            const config = JSON.parse(event.target?.result as string);
+            if (config.widgets) {
+              useStore.setState({ widgets: config.widgets });
+              toast({ title: "Import Successful", description: "Dashboard configuration restored." });
+            }
+          } catch (err) {
+            toast({ title: "Import Failed", description: "Invalid configuration file.", variant: "destructive" });
+          }
+        };
+        reader.readAsText(file);
+      }
+    };
+    input.click();
+  };
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -61,6 +102,22 @@ export function Header() {
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => addWidget('table')}>
                 Market Table
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+               <Button variant="ghost" size="icon" title="Export/Import">
+                <Download className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end">
+              <DropdownMenuItem onClick={handleExport}>
+                <Download className="h-4 w-4 mr-2" /> Export Config
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={handleImport}>
+                <Upload className="h-4 w-4 mr-2" /> Import Config
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
