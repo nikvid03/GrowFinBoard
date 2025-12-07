@@ -1,11 +1,15 @@
 # FinBoard - Customizable Finance Dashboard
 
+Deployed live link : https://growwassign.netlify.app/
+
 A real-time finance monitoring dashboard that allows users to build their own customizable widgets for tracking stocks, market data, and financial performance.
 
 ![FinBoard](https://img.shields.io/badge/version-1.0.0-blue)
 ![React](https://img.shields.io/badge/React-19.2.0-61DAFB?logo=react)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.6.3-3178C6?logo=typescript)
 ![Express](https://img.shields.io/badge/Express-4.21.2-000000?logo=express)
+
+
 
 ## Features
 
