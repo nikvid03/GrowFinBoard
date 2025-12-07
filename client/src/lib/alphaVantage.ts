@@ -1,32 +1,32 @@
 import { StockQuote, ChartPoint } from './mockApi';
 
-const USE_PROXY = true; // Toggle to use backend proxy
-const BASE_URL = USE_PROXY ? '/api' : 'https://www.alphavantage.co/query';
+const BASE_URL = '/api/alphavantage';
 
-export const checkApiKey = async (apiKey: string): Promise<boolean> => {
-  if (!apiKey) return false;
+export const checkApiAvailable = async (): Promise<boolean> => {
   try {
-    const url = USE_PROXY 
-      ? `${BASE_URL}/quote/IBM?apiKey=${apiKey}`
-      : `https://www.alphavantage.co/query?function=GLOBAL_QUOTE&symbol=IBM&apikey=${apiKey}`;
-    
-    const response = await fetch(url);
+    const response = await fetch('/api/status');
+    if (!response.ok) return false;
     const data = await response.json();
-    if (data['Error Message'] || data['Note'] || data.error) return false;
-    return true;
+    return data.alphaVantage === true;
   } catch (e) {
     return false;
   }
 };
 
-export const searchStocksAV = async (query: string, apiKey: string): Promise<StockQuote[]> => {
+export const searchStocksAV = async (query: string): Promise<StockQuote[]> => {
   try {
-    const url = USE_PROXY
-      ? `${BASE_URL}/search?keywords=${query}&apiKey=${apiKey}`
-      : `https://www.alphavantage.co/query?function=SYMBOL_SEARCH&keywords=${query}&apikey=${apiKey}`;
+    const response = await fetch(`${BASE_URL}/search?keywords=${encodeURIComponent(query)}`);
+    if (!response.ok) {
+      console.error("AV Search Error: HTTP", response.status);
+      return [];
+    }
     
-    const response = await fetch(url);
     const data = await response.json();
+    
+    if (data.error) {
+      console.error("AV Search Error:", data.error);
+      return [];
+    }
     
     if (data['bestMatches']) {
       return data['bestMatches'].map((match: any) => ({
@@ -46,13 +46,13 @@ export const searchStocksAV = async (query: string, apiKey: string): Promise<Sto
   }
 };
 
-export const getQuoteAV = async (symbol: string, apiKey: string): Promise<StockQuote> => {
+export const getQuoteAV = async (symbol: string): Promise<StockQuote> => {
   try {
-    const url = USE_PROXY
-      ? `${BASE_URL}/quote/${symbol}?apiKey=${apiKey}`
-      : `https://www.alphavantage.co/query?function=GLOBAL_QUOTE&symbol=${symbol}&apikey=${apiKey}`;
+    const response = await fetch(`${BASE_URL}/quote/${encodeURIComponent(symbol)}`);
+    if (!response.ok) {
+      throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+    }
     
-    const response = await fetch(url);
     const data = await response.json();
     
     if (data.error) throw new Error(data.error);
@@ -75,13 +75,14 @@ export const getQuoteAV = async (symbol: string, apiKey: string): Promise<StockQ
   }
 };
 
-export const getChartDataAV = async (symbol: string, interval: string, apiKey: string): Promise<ChartPoint[]> => {
+export const getChartDataAV = async (symbol: string, interval: string): Promise<ChartPoint[]> => {
   try {
-    const url = USE_PROXY
-      ? `${BASE_URL}/chart/${symbol}?apiKey=${apiKey}`
-      : `https://www.alphavantage.co/query?function=TIME_SERIES_DAILY&symbol=${symbol}&apikey=${apiKey}`;
+    const response = await fetch(`${BASE_URL}/chart/${encodeURIComponent(symbol)}`);
+    if (!response.ok) {
+      console.error("AV Chart Error: HTTP", response.status);
+      return [];
+    }
     
-    const response = await fetch(url);
     const data = await response.json();
     
     if (data.error) return [];

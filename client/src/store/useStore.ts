@@ -3,7 +3,7 @@ import { persist } from 'zustand/middleware';
 import { nanoid } from 'nanoid';
 
 export type WidgetType = 'table' | 'card' | 'chart' | 'watchlist';
-export type DataSource = 'mock' | 'alphavantage';
+export type DataSource = 'mock' | 'alphavantage' | 'finnhub';
 
 export interface WidgetConfig {
   symbol?: string;
@@ -19,12 +19,17 @@ export interface WidgetItem {
   config: WidgetConfig;
 }
 
+interface ApiStatus {
+  alphaVantage: boolean;
+  finnhub: boolean;
+}
+
 interface DashboardState {
   widgets: WidgetItem[];
   isEditMode: boolean;
   theme: 'light' | 'dark';
   dataSource: DataSource;
-  apiKey: string;
+  apiStatus: ApiStatus;
   
   setEditMode: (isEdit: boolean) => void;
   toggleTheme: () => void;
@@ -34,12 +39,12 @@ interface DashboardState {
   reorderWidgets: (newWidgets: WidgetItem[]) => void;
   resetDashboard: () => void;
   setDataSource: (source: DataSource) => void;
-  setApiKey: (key: string) => void;
+  setApiStatus: (status: ApiStatus) => void;
 }
 
 const DEFAULT_WIDGETS: WidgetItem[] = [
-  { id: 'w1', type: 'card', config: { symbol: 'IBM', title: 'IBM' } }, // Changed to IBM as it's the standard AV demo
-  { id: 'w2', type: 'card', config: { symbol: 'TSCO.LON', title: 'Tesco' } },
+  { id: 'w1', type: 'card', config: { symbol: 'IBM', title: 'IBM' } },
+  { id: 'w2', type: 'card', config: { symbol: 'AAPL', title: 'Apple Inc.' } },
   { id: 'w3', type: 'chart', config: { symbol: 'IBM', interval: '1M', chartType: 'area', title: 'IBM History' } },
   { id: 'w5', type: 'table', config: { title: 'Market Movers' } },
 ];
@@ -51,7 +56,7 @@ export const useStore = create<DashboardState>()(
       isEditMode: false,
       theme: 'dark',
       dataSource: 'alphavantage',
-      apiKey: 'AFH34K3WY68Y9SI8',
+      apiStatus: { alphaVantage: false, finnhub: false },
 
       setEditMode: (isEdit) => set({ isEditMode: isEdit }),
       
@@ -90,10 +95,10 @@ export const useStore = create<DashboardState>()(
       resetDashboard: () => set({ widgets: DEFAULT_WIDGETS }),
       
       setDataSource: (source) => set({ dataSource: source }),
-      setApiKey: (key) => set({ apiKey: key }),
+      setApiStatus: (status) => set({ apiStatus: status }),
     }),
     {
-      name: 'finboard-storage-v2',
+      name: 'finboard-storage-v3',
     }
   )
 );

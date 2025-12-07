@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { useStore } from '@/store/useStore';
-import { LayoutGrid, Plus, Moon, Sun, RotateCcw, Edit3, Check, Settings2, Activity, Download, Upload } from 'lucide-react';
+import { LayoutGrid, Plus, Moon, Sun, RotateCcw, Edit3, Check, Settings2, Activity, Download, Upload, Zap } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -9,14 +9,19 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Badge } from '@/components/ui/badge';
 import { SettingsDialog } from '@/components/dashboard/SettingsDialog';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import saveAs from 'file-saver';
 import { useToast } from '@/hooks/use-toast';
+import { fetchApiStatus } from '@/lib/api';
 
 export function Header() {
-  const { isEditMode, setEditMode, theme, toggleTheme, addWidget, resetDashboard, dataSource, widgets } = useStore();
+  const { isEditMode, setEditMode, theme, toggleTheme, addWidget, resetDashboard, dataSource, widgets, setApiStatus } = useStore();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const { toast } = useToast();
+
+  useEffect(() => {
+    fetchApiStatus().then(setApiStatus);
+  }, [setApiStatus]);
 
   const handleExport = () => {
     const config = {
@@ -56,6 +61,25 @@ export function Header() {
     input.click();
   };
 
+  const getDataSourceBadge = () => {
+    if (dataSource === 'mock') return null;
+    
+    const isAlphaVantage = dataSource === 'alphavantage';
+    const label = isAlphaVantage ? 'ALPHA VANTAGE' : 'FINNHUB';
+    const color = isAlphaVantage ? 'emerald' : 'blue';
+    
+    return (
+      <Badge 
+        variant="secondary" 
+        className={`ml-2 text-xs font-mono bg-${color}-500/10 text-${color}-600 border-${color}-500/20`}
+        data-testid="badge-data-source"
+      >
+        <Activity className="h-3 w-3 mr-1" />
+        {label}
+      </Badge>
+    );
+  };
+
   return (
     <header className="sticky top-0 z-40 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
       <div className="container flex h-16 items-center justify-between py-4">
@@ -65,10 +89,14 @@ export function Header() {
           </div>
           <h1 className="text-xl font-bold tracking-tight hidden md:block">FinBoard</h1>
           <Badge variant="outline" className="ml-2 text-xs font-normal hidden sm:flex">v1.0.0</Badge>
-          {dataSource === 'alphavantage' && (
-            <Badge variant="secondary" className="ml-2 text-xs font-mono bg-emerald-500/10 text-emerald-600 border-emerald-500/20">
-              <Activity className="h-3 w-3 mr-1" />
-              LIVE API
+          {dataSource !== 'mock' && (
+            <Badge 
+              variant="secondary" 
+              className="ml-2 text-xs font-mono bg-emerald-500/10 text-emerald-600 border-emerald-500/20"
+              data-testid="badge-live-api"
+            >
+              <Zap className="h-3 w-3 mr-1" />
+              {dataSource === 'alphavantage' ? 'ALPHA VANTAGE' : 'FINNHUB'}
             </Badge>
           )}
         </div>
@@ -80,6 +108,7 @@ export function Header() {
               size="sm"
               onClick={() => setEditMode(!isEditMode)}
               className={isEditMode ? "animate-pulse" : ""}
+              data-testid="button-edit-mode"
             >
               {isEditMode ? <Check className="h-4 w-4 mr-2" /> : <Edit3 className="h-4 w-4 mr-2" />}
               {isEditMode ? 'Done Editing' : 'Customize'}
@@ -88,19 +117,19 @@ export function Header() {
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm" className="gap-2">
+              <Button variant="outline" size="sm" className="gap-2" data-testid="button-add-widget">
                 <Plus className="h-4 w-4" />
                 <span className="hidden sm:inline">Add Widget</span>
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={() => addWidget('card')}>
+              <DropdownMenuItem onClick={() => addWidget('card')} data-testid="menu-add-card">
                 Price Card
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => addWidget('chart')}>
+              <DropdownMenuItem onClick={() => addWidget('chart')} data-testid="menu-add-chart">
                 Price Chart
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={() => addWidget('table')}>
+              <DropdownMenuItem onClick={() => addWidget('table')} data-testid="menu-add-table">
                 Market Table
               </DropdownMenuItem>
             </DropdownMenuContent>
@@ -108,29 +137,29 @@ export function Header() {
 
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-               <Button variant="ghost" size="icon" title="Export/Import">
+               <Button variant="ghost" size="icon" title="Export/Import" data-testid="button-export-import">
                 <Download className="h-4 w-4" />
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end">
-              <DropdownMenuItem onClick={handleExport}>
+              <DropdownMenuItem onClick={handleExport} data-testid="menu-export">
                 <Download className="h-4 w-4 mr-2" /> Export Config
               </DropdownMenuItem>
-              <DropdownMenuItem onClick={handleImport}>
+              <DropdownMenuItem onClick={handleImport} data-testid="menu-import">
                 <Upload className="h-4 w-4 mr-2" /> Import Config
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
 
-          <Button variant="ghost" size="icon" onClick={() => setSettingsOpen(true)} title="Data Settings">
+          <Button variant="ghost" size="icon" onClick={() => setSettingsOpen(true)} title="Data Settings" data-testid="button-settings">
             <Settings2 className="h-4 w-4" />
           </Button>
 
-          <Button variant="ghost" size="icon" onClick={toggleTheme}>
+          <Button variant="ghost" size="icon" onClick={toggleTheme} data-testid="button-theme">
             {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
           </Button>
           
-          <Button variant="ghost" size="icon" onClick={resetDashboard} title="Reset Dashboard">
+          <Button variant="ghost" size="icon" onClick={resetDashboard} title="Reset Dashboard" data-testid="button-reset">
             <RotateCcw className="h-4 w-4" />
           </Button>
         </div>
