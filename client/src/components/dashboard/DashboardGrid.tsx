@@ -6,6 +6,9 @@ import { WidgetWrapper } from './WidgetWrapper';
 import { PriceCard } from './widgets/PriceCard';
 import { ChartWidget } from './widgets/ChartWidget';
 import { StockTable } from './widgets/StockTable';
+import { WatchlistWidget } from './widgets/WatchlistWidget';
+import { GainersWidget } from './widgets/GainersWidget';
+import { PerformanceWidget } from './widgets/PerformanceWidget';
 import { EditWidgetDialog } from './EditWidgetDialog';
 
 export function DashboardGrid() {
@@ -37,8 +40,29 @@ export function DashboardGrid() {
         return <ChartWidget id={widget.id} config={widget.config} />;
       case 'table':
         return <StockTable />;
+      case 'watchlist':
+        return <WatchlistWidget />;
+      case 'gainers':
+        return <GainersWidget />;
+      case 'performance':
+        return <PerformanceWidget />;
       default:
         return <div className="p-4">Unknown Widget</div>;
+    }
+  };
+
+  const getWidgetSize = (type: WidgetItem['type']) => {
+    switch (type) {
+      case 'chart':
+      case 'table':
+        return 'col-span-1 md:col-span-2 row-span-2 h-[400px]';
+      case 'watchlist':
+      case 'gainers':
+        return 'col-span-1 md:col-span-1 row-span-2 h-[400px]';
+      case 'performance':
+        return 'col-span-1 md:col-span-2 row-span-2 h-[400px]';
+      default:
+        return 'col-span-1 h-[200px]';
     }
   };
 
@@ -59,7 +83,7 @@ export function DashboardGrid() {
             {widgets.map((widget) => (
               <div 
                 key={widget.id} 
-                className={widget.type === 'chart' || widget.type === 'table' ? 'col-span-1 md:col-span-2 row-span-2 h-[400px]' : 'col-span-1 h-[200px]'}
+                className={getWidgetSize(widget.type)}
               >
                 <WidgetWrapper 
                   id={widget.id} 

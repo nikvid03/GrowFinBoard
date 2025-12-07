@@ -1,11 +1,13 @@
 import { Button } from '@/components/ui/button';
-import { useStore } from '@/store/useStore';
-import { LayoutGrid, Plus, Moon, Sun, RotateCcw, Edit3, Check, Settings2, Activity, Download, Upload, Zap } from 'lucide-react';
+import { useStore, DASHBOARD_TEMPLATES } from '@/store/useStore';
+import { LayoutGrid, Plus, Moon, Sun, RotateCcw, Edit3, Check, Settings2, Activity, Download, Upload, Zap, Star, TrendingUp, BarChart3, Table2, LineChart, CreditCard, Layout } from 'lucide-react';
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  DropdownMenuSeparator,
+  DropdownMenuLabel,
 } from "@/components/ui/dropdown-menu";
 import { Badge } from '@/components/ui/badge';
 import { SettingsDialog } from '@/components/dashboard/SettingsDialog';
@@ -15,7 +17,7 @@ import { useToast } from '@/hooks/use-toast';
 import { fetchApiStatus } from '@/lib/api';
 
 export function Header() {
-  const { isEditMode, setEditMode, theme, toggleTheme, addWidget, resetDashboard, dataSource, widgets, setApiStatus } = useStore();
+  const { isEditMode, setEditMode, theme, toggleTheme, addWidget, resetDashboard, dataSource, widgets, setApiStatus, loadTemplate } = useStore();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const { toast } = useToast();
 
@@ -122,16 +124,59 @@ export function Header() {
                 <span className="hidden sm:inline">Add Widget</span>
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent align="end">
+            <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuLabel>Widgets</DropdownMenuLabel>
               <DropdownMenuItem onClick={() => addWidget('card')} data-testid="menu-add-card">
+                <CreditCard className="h-4 w-4 mr-2" />
                 Price Card
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => addWidget('chart')} data-testid="menu-add-chart">
+                <LineChart className="h-4 w-4 mr-2" />
                 Price Chart
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => addWidget('table')} data-testid="menu-add-table">
+                <Table2 className="h-4 w-4 mr-2" />
                 Market Table
               </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => addWidget('watchlist')} data-testid="menu-add-watchlist">
+                <Star className="h-4 w-4 mr-2" />
+                Watchlist
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => addWidget('gainers')} data-testid="menu-add-gainers">
+                <TrendingUp className="h-4 w-4 mr-2" />
+                Top Gainers/Losers
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={() => addWidget('performance')} data-testid="menu-add-performance">
+                <BarChart3 className="h-4 w-4 mr-2" />
+                Performance
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="ghost" size="icon" title="Dashboard Templates" data-testid="button-templates">
+                <Layout className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-64">
+              <DropdownMenuLabel>Dashboard Templates</DropdownMenuLabel>
+              <DropdownMenuSeparator />
+              {DASHBOARD_TEMPLATES.map((template) => (
+                <DropdownMenuItem 
+                  key={template.id} 
+                  onClick={() => {
+                    loadTemplate(template);
+                    toast({ title: "Template Loaded", description: `Switched to "${template.name}" template.` });
+                  }}
+                  data-testid={`menu-template-${template.id}`}
+                >
+                  <div className="flex flex-col">
+                    <span className="font-medium">{template.name}</span>
+                    <span className="text-xs text-muted-foreground">{template.description}</span>
+                  </div>
+                </DropdownMenuItem>
+              ))}
             </DropdownMenuContent>
           </DropdownMenu>
 
